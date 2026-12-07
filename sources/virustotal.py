@@ -49,8 +49,8 @@ data = {
         },
     ],
     "meta": {
-        "count": 119,          # tổng số subdomain tìm thấy
-        "cursor": "eyJsaW1pdCI6..."   # con trỏ để lấy trang kế tiếp
+        "count": 119,          # Total subdomains
+        "cursor": "eyJsaW1pdCI6..."   # Next pointer
     },
     "links": {
         "self": "https://www.virustotal.com/api/v3/domains/uet.vnu.edu.vn/subdomains?limit=10",

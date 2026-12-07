@@ -21,10 +21,10 @@ def get_subdomains(domain, retries, timeout, verbose=False):
     except ValueError:
         return subdomains
 
-    # Dòng đầu tiên của CDX JSON là header ["original"], bỏ qua
+    
     for row in data[1:]:
         url_found = row[0]
-        # Lấy hostname từ URL, ví dụ http://a.example.com:80/path -> a.example.com
+        
         host = url_found.split("//")[-1].split("/")[0].split(":")[0].lower()
 
         if host.startswith("*."):
