@@ -10,16 +10,22 @@ def get_subdomains(domain, retries, timeout, verbose=False):
     }
     header_value = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"}
 
-    response = get_with_retry(url, params=parameters, headers=header_value, retries=retries, timeout=timeout, verbose=verbose, source_name="WAYBACKMACHINE")
+    response = get_with_retry(url, params=parameters, headers=header_value, retries=retries, 
+                              timeout=timeout, verbose=verbose, source_name="waybackmachine")
 
     if response is None:
         return set()
 
     subdomains = set()
+
     try:
         data = response.json()
+
     except ValueError:
-        return subdomains
+        if verbose:
+            print(f"[-] [waybackmachine]: Invalid JSON format, skipping\n")
+
+        return None
 
     
     for row in data[1:]:

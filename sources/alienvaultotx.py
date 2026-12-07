@@ -5,14 +5,14 @@ from config.api_key import ALIENVAULTOTX_KEY
 def get_subdomains(domain, retries, timeout, verbose=False):
     url = f"https://otx.alienvault.com/api/v1/indicators/domain/{domain}/passive_dns"
 
-    if ALIENVAULTOTX_KEY == "":
+    if not ALIENVAULTOTX_KEY:
         if verbose:
-            print("[-] [ALIENVAULT]: Missing API key, skipping\n")
+            print("[-] [alienvaultotx]: Missing API key, skipping\n")
 
         return None
 
     response = get_with_retry(url, headers=header, retries=retries, timeout=timeout, 
-                              verbose=verbose, source_name="ALIENVAULTOTX")
+                              verbose=verbose, source_name="alienvaultotx")
     header = {"X-OTX-API-KEY": ALIENVAULTOTX_KEY}
 
     if response is None:
@@ -28,6 +28,9 @@ def get_subdomains(domain, retries, timeout, verbose=False):
                 subdomains.add(hostname)
                 
     except ValueError:
-        pass
+        if verbose:
+            print("[-] [alienvaultotx]: Invalid JSON format, skipping\n")
+
+        return None
 
     return subdomains

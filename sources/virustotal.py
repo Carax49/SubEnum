@@ -3,9 +3,9 @@ from utils.utils import get_with_retry
 
     
 def get_subdomains(domain, retries, timeout, verbose=False):
-    if (VIRUS_TOTAL_KEY == ""):
+    if not VIRUS_TOTAL_KEY:
         if verbose:
-            print(f"[-] [VIRUSTOTAL]: Missing API key, skipping\n")
+            print(f"[-] [virustotal]: Missing API key, skipping\n")
 
         return None
     
@@ -14,12 +14,19 @@ def get_subdomains(domain, retries, timeout, verbose=False):
     subdomains = set()
 
     while url:
-        response = get_with_retry(url, headers=header_value, retries=retries, timeout=timeout, verbose=verbose, source_name="VIRUSTOTAL")
+        response = get_with_retry(url, headers=header_value, retries=retries, timeout=timeout, 
+                                  verbose=verbose, source_name="virustotal")
 
         if response is None:
             break
 
-        data = response.json()
+        try:
+            data = response.json()
+
+        except ValueError:
+            if verbose:
+                print(f"[-] [virustotal]: Invalid JSON format, skipping\n")
+            return None
 
         for item in data.get("data"):
             name = item.get("id")

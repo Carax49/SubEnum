@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 import argparse
 import sys
 import os
@@ -8,6 +10,7 @@ from sources import crtsh
 from sources import virustotal
 from sources import waybackmachine
 from sources import alienvaultotx
+from sources import dnsdumpster
 
 from utils.utils import list_sources
 from utils.utils import save_to_file
@@ -17,7 +20,8 @@ SOURCE_FUNCTION = {
     'crtsh': crtsh.get_subdomains,
     'virustotal': virustotal.get_subdomains,
     'waybackmachine': waybackmachine.get_subdomains,
-    'alienvaultotx': alienvaultotx.get_subdomains
+    'alienvaultotx': alienvaultotx.get_subdomains,
+    'dnsdumpster': dnsdumpster.get_subdomains
 }
 
 ALL_SOURCES = list(SOURCE_FUNCTION.keys())
@@ -46,7 +50,7 @@ def get_arguments():
     parser.add_argument("--timeout", dest="timeout", 
                         metavar="<timeout>", 
                         type=int, default=30,
-                        help="Set timeout (Default is 60 seconds)")
+                        help="Set timeout (Default is 30 seconds)")
 
     parser.add_argument("-s", "--source", dest="source",
                         metavar="<sources>",
@@ -97,7 +101,7 @@ def run_sources(domain, sources, retries, timeout, verbose):
         }
 
         try:
-            for f in futures:
+            for f in as_completed(futures):
                 source = futures[f]
                 subs = f.result()
 
