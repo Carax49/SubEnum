@@ -1,0 +1,148 @@
+import argparse
+import sys
+import os
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from sources import crtsh
+from sources import virustotal
+from sources import waybackmachine
+from sources import alienvaultotx
+
+from utils.utils import list_sources
+from utils.utils import save_to_file
+from utils.banner import BANNER, INFO
+
+SOURCE_FUNCTION = {
+    'crtsh': crtsh.get_subdomains,
+    'virustotal': virustotal.get_subdomains,
+    'waybackmachine': waybackmachine.get_subdomains,
+    'alienvaultotx': alienvaultotx.get_subdomains
+}
+
+ALL_SOURCES = list(SOURCE_FUNCTION.keys())
+
+def get_arguments():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("-d", dest="domain", 
+                        metavar="<domain>", 
+                        help="Target domain", 
+                        default=None)
+    
+    parser.add_argument("-o", dest="output_file", 
+                        metavar="<output file>", 
+                        help="Output file")
+    
+    parser.add_argument("-v", dest="verbose", 
+                        action="store_true", 
+                        help="Show verbose output")
+    
+    parser.add_argument("-rt", dest="retries", 
+                        metavar="<retries>", 
+                        type=int, default=5, 
+                        help="Number of retries (Default is 5 times)")
+    
+    parser.add_argument("--timeout", dest="timeout", 
+                        metavar="<timeout>", 
+                        type=int, default=30,
+                        help="Set timeout (Default is 60 seconds)")
+
+    parser.add_argument("-s", "--source", dest="source",
+                        metavar="<sources>",
+                        default=','.join(ALL_SOURCES), 
+                        help="Sources used")
+
+    parser.add_argument("--list-sources", dest="list_sources",
+                        action="store_true", help="List all supported sources and exit")
+
+    parser.add_argument("--silent", dest="silent", default=None,
+                        action="store_true", help="No banner")
+
+    args = parser.parse_args()
+
+    if args.list_sources:
+        list_sources(ALL_SOURCES)
+        sys.exit(0)
+
+    if args.domain is None:
+        parser.error("The following arguments are required: -d")
+    
+    return args
+
+def parse_source(sources_str):
+    sources = []
+    for s in sources_str.split(','):
+        name = s.lower().strip()
+
+        if not name or name not in ALL_SOURCES:
+            continue
+
+        if (name not in sources):
+            sources.append(name)
+
+    return sources
+
+def run_sources(domain, sources, retries, timeout, verbose):
+    result = set()
+    valid = []
+    for s in sources:
+        if s in ALL_SOURCES:
+            valid.append(s)
+
+    with ThreadPoolExecutor(max_workers=len(ALL_SOURCES)) as executor:
+        futures = {
+            executor.submit(SOURCE_FUNCTION[s], domain, retries, timeout, verbose): 
+            s for s in valid
+        }
+
+        try:
+            for f in futures:
+                source = futures[f]
+                subs = f.result()
+
+                if subs != None:
+
+                    if (verbose):
+                        print(f"[{source.upper()}] Found {len(subs)} subdomain(s)\n")
+
+                    result |= subs
+        except KeyboardInterrupt:
+            print("[!] Exit by user.")
+            os._exit(130)
+
+    return result
+
+def starting(silent):
+    print()
+    if not silent:
+        print(BANNER)
+        print(INFO)
+        print(f"[+] Tip: Add your API keys to config/api_key.py for better results.")
+        print(("-" * 40).center(64))
+        print()
+    time.sleep(1)
+    return
+
+
+def main():
+    args = get_arguments()
+    sources = parse_source(args.source)
+
+    starting(args.silent)
+
+    all_subdoamins = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose)
+
+    if (args.output_file):
+        save_to_file(all_subdoamins, args.output_file)
+
+    for sub in all_subdoamins:
+        print(sub)
+
+    print(f"\n[+] Found {len(all_subdoamins)} subdomain(s)")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
