@@ -59,16 +59,17 @@ python3 subenum.py -h
 This command will open help menu
 
 ```bash
-usage: subenum.py [-h] [-d <domain>] [-o <output file>] [-v] [-rt <retries>] [--timeout <timeout>] [-s <sources>]
-                  [--list-sources] [--silent]
+usage: subenum.py [-h] [-d <domain>] [-o <output file>] [-v] [-t <threads>] [-rt <retries>] [--timeout <timeout>]
+                  [-s <sources>] [--list-sources] [--silent]
 
 options:
   -h, --help            show this help message and exit
   -d <domain>           Target domain
   -o <output file>      Output file
   -v                    Show verbose output
-  -rt <retries>         Number of retries (Default is 5 times)
-  --timeout <timeout>   Set timeout (Default is 30 seconds)
+  -t <threads>          Number of threads (Default: 10 threads)
+  -rt <retries>         Number of retries (Default: 5 times)
+  --timeout <timeout>   Set timeout (Default: 30 seconds)
   -s, --source <sources>
                         Sources used
   --list-sources        List all supported sources and exit
