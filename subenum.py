@@ -41,16 +41,20 @@ def get_arguments():
     parser.add_argument("-v", dest="verbose", 
                         action="store_true", 
                         help="Show verbose output")
+
+    parser.add_argument("-t", dest="thread", 
+                        metavar="<threads>", default=10, 
+                        help="Number of threads (Default: 10 threads)")
     
     parser.add_argument("-rt", dest="retries", 
                         metavar="<retries>", 
                         type=int, default=5, 
-                        help="Number of retries (Default is 5 times)")
+                        help="Number of retries (Default: 5 times)")
     
     parser.add_argument("--timeout", dest="timeout", 
                         metavar="<timeout>", 
                         type=int, default=30,
-                        help="Set timeout (Default is 30 seconds)")
+                        help="Set timeout (Default: 30 seconds)")
 
     parser.add_argument("-s", "--source", dest="source",
                         metavar="<sources>",
@@ -87,14 +91,14 @@ def parse_source(sources_str):
 
     return sources
 
-def run_sources(domain, sources, retries, timeout, verbose):
+def run_sources(domain, sources, retries, timeout, verbose, thread):
     result = set()
     valid = []
     for s in sources:
         if s in ALL_SOURCES:
             valid.append(s)
 
-    with ThreadPoolExecutor(max_workers=len(ALL_SOURCES)) as executor:
+    with ThreadPoolExecutor(max_workers=thread) as executor:
         futures = {
             executor.submit(SOURCE_FUNCTION[s], domain, retries, timeout, verbose): 
             s for s in valid
@@ -108,7 +112,7 @@ def run_sources(domain, sources, retries, timeout, verbose):
                 if subs != None:
 
                     if (verbose):
-                        print(f"[{source}] Found {len(subs)} subdomain(s)\n")
+                        print(f"[+] [{source}] Found {len(subs)} subdomain(s)\n")
 
                     result |= subs
         except KeyboardInterrupt:
@@ -117,7 +121,7 @@ def run_sources(domain, sources, retries, timeout, verbose):
 
     return result
 
-def starting(silent):
+def starting(silent, domain, sources, thread, retries, timeout):
     print()
     if not silent:
         print(BANNER)
@@ -125,6 +129,14 @@ def starting(silent):
         print(f"[+] Tip: Add your API keys to config/api_key.py for better results.")
         print(("-" * 40).center(64))
         print()
+
+    config_info = f"│ Target: {domain} │ Sources: {sources} │ Thread: {thread} │ Retries: {retries} │ Timeout: {timeout} │"
+
+    print('─' * len(config_info))
+    print(config_info)
+    print('─' * len(config_info))
+    print()
+    
     time.sleep(1)
     return
 
@@ -133,9 +145,9 @@ def main():
     args = get_arguments()
     sources = parse_source(args.source)
 
-    starting(args.silent)
+    starting(args.silent, args.domain, len(sources), int(args.thread), args.retries, args.timeout)
 
-    all_subdoamins = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose)
+    all_subdoamins = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose, int(args.thread))
 
     if (args.output_file):
         save_to_file(all_subdoamins, args.output_file)

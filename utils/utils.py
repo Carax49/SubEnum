@@ -35,6 +35,10 @@ def save_to_file(subdomains, filepath):
             out_file.write(sub + '\n')
 
 def list_sources(all_sources):
-    print("======== Supported Sources ========\n")
+    line = f"{'─'*7} Supported Sources {'─'*7}\n"
+    print(line)
     for s in all_sources:
         print(s)
+    print()
+    print('─'*len(line))
+    print()
