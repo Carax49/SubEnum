@@ -58,7 +58,7 @@ python3 subenum.py -h
 
 This command will open help menu
 
-```bash
+```text
 usage: subenum.py [-h] [-d <domain>] [-o <output file>] [-v] [-t <threads>] [-rt <retries>] [--timeout <timeout>]
                   [-s <sources>] [--list-sources] [--silent]
 
