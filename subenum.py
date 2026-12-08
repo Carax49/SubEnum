@@ -108,7 +108,7 @@ def run_sources(domain, sources, retries, timeout, verbose):
                 if subs != None:
 
                     if (verbose):
-                        print(f"[{source.upper()}] Found {len(subs)} subdomain(s)\n")
+                        print(f"[{source}] Found {len(subs)} subdomain(s)\n")
 
                     result |= subs
         except KeyboardInterrupt:
