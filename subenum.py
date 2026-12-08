@@ -42,7 +42,7 @@ def get_arguments():
                         action="store_true", 
                         help="Show verbose output")
 
-    parser.add_argument("-t", dest="thread", 
+    parser.add_argument("-t", dest="thread", type=int, 
                         metavar="<threads>", default=10, 
                         help="Number of threads (Default: 10 threads)")
     
@@ -126,15 +126,16 @@ def starting(silent, domain, sources, thread, retries, timeout):
     if not silent:
         print(BANNER)
         print(INFO)
-        print(f"[+] Tip: Add your API keys to config/api_key.py for better results.")
-        print(("-" * 40).center(64))
-        print()
 
     config_info = f"│ Target: {domain} │ Sources: {sources} │ Thread: {thread} │ Retries: {retries} │ Timeout: {timeout} │"
 
-    print('─' * len(config_info))
+    print(f"┌{'─' * (len(config_info) - 2)}┐")
     print(config_info)
-    print('─' * len(config_info))
+    print(f"└{'─' * (len(config_info) - 2)}┘")
+    print()
+
+    print(f"[+] Tip: Add your API keys to config/api_key.py for better results.")
+    print(("─" * 40).center(64))
     print()
     
     time.sleep(1)
@@ -145,9 +146,9 @@ def main():
     args = get_arguments()
     sources = parse_source(args.source)
 
-    starting(args.silent, args.domain, len(sources), int(args.thread), args.retries, args.timeout)
+    starting(args.silent, args.domain, len(sources), args.thread, args.retries, args.timeout)
 
-    all_subdoamins = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose, int(args.thread))
+    all_subdoamins = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose, args.thread)
 
     if (args.output_file):
         save_to_file(all_subdoamins, args.output_file)
@@ -155,10 +156,14 @@ def main():
     for sub in all_subdoamins:
         print(sub)
 
-    print(f"\n[+] Found {len(all_subdoamins)} subdomain(s)")
+    if len(all_subdoamins):
+        print(f"\n[+] Found {len(all_subdoamins)} subdomain(s)")
+    else:
+        print(f"\n[!] Found {len(all_subdoamins)} subdomain(s)")
 
 if __name__ == "__main__":
     try:
         main()
+
     except KeyboardInterrupt:
         pass
