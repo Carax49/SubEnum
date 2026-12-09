@@ -1,10 +1,13 @@
 from utils.utils import get_with_retry
-from config.api_key import DNSDUMPSTER_KEY
+from utils.utils import load_api_key
+from utils.utils import source_color
 
 def get_subdomains(domain, retries, timeout, verbose=False):
+    DNSDUMPSTER_KEY = load_api_key("DNSDUMPSTER")
+
     if not DNSDUMPSTER_KEY:
         if verbose:
-            print("[-] [dnsdumpster]: Missing API key, skipping\n")
+            print(f"[-] [{source_color('dnsdumpster')}]: Missing API key, skipping...\n")
 
         return None
 
@@ -24,7 +27,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
 
     except ValueError:
         if verbose:
-            print("[-] [dnsdumpster]: Invalid JSON format, skipping\n")
+            print(f"[-] [{source_color('dnsdumpster')}]: Invalid JSON format, skipping...\n")
         return None
 
     for record_type in ("a", "cname", "ns"):

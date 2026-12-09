@@ -1,4 +1,5 @@
 from utils.utils import get_with_retry
+from utils.utils import source_color
 
 def get_subdomains(domain, retries, timeout, verbose=False):
     if timeout < 60:
@@ -17,7 +18,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         
     except ValueError:
         if verbose:
-            print("[-] [crtsh]: Invalid JSON format, skipping\n")
+            print(f"[-] [{source_color('crtsh')}]: Invalid JSON format, skipping\n")
         return None
 
     for cert in data:

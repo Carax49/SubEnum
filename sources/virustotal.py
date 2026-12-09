@@ -1,16 +1,17 @@
-from config.api_key import VIRUS_TOTAL_KEY
 from utils.utils import get_with_retry
-
+from utils.utils import load_api_key
+from utils.utils import source_color
     
 def get_subdomains(domain, retries, timeout, verbose=False):
-    if not VIRUS_TOTAL_KEY:
+    VIRUSTOTAL_KEY = load_api_key("VIRUSTOTAL")
+    if not VIRUSTOTAL_KEY:
         if verbose:
-            print(f"[-] [virustotal]: Missing API key, skipping\n")
+            print(f"[-] [{source_color('virustotal')}]: Missing API key, skipping...\n")
 
         return None
     
     url = f"https://www.virustotal.com/api/v3/domains/{domain}/subdomains"
-    header_value = {"x-apikey": VIRUS_TOTAL_KEY}
+    header_value = {"x-apikey": VIRUSTOTAL_KEY}
     subdomains = set()
 
     while url:
@@ -25,7 +26,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
 
         except ValueError:
             if verbose:
-                print(f"[-] [virustotal]: Invalid JSON format, skipping\n")
+                print(f"[-] [{source_color('virustotal')}]: Invalid JSON format, skipping...\n")
             return None
 
         for item in data.get("data"):
@@ -39,30 +40,3 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         url = data.get("links").get("next")
 
     return subdomains
-
-"""
-data = {
-    "data": [
-        {
-            "id": "youth.uet.vnu.edu.vn",
-            "type": "domain",
-            "links": {...},
-            "attributes": {...},       # DNS records, cert, VT scan results...
-            "context_attributes": {...}
-        },
-        {
-            "id": "naprock-procon2026.uet.vnu.edu.vn",
-            ...
-        },
-    ],
-    "meta": {
-        "count": 119,          # Total subdomains
-        "cursor": "eyJsaW1pdCI6..."   # Next pointer
-    },
-    "links": {
-        "self": "https://www.virustotal.com/api/v3/domains/uet.vnu.edu.vn/subdomains?limit=10",
-        "next": "https://www.virustotal.com/api/v3/domains/uet.vnu.edu.vn/subdomains?limit=10&cursor=eyJs..."
-    }
-}
-
-"""

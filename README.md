@@ -9,6 +9,7 @@
 
 ```bash
 SubEnum
+│
 ├── config
 │   ├── __init__.py
 │   ├── api_key.example.py
@@ -33,12 +34,6 @@ SubEnum
 git clone https://github.com/Carax49/SubEnum.git
 cd SubEnum
 ```
-
-#### Change file name (IMPORTANT)
-```text
-config/api_key.example -> config/api_key.py
-```
-
 
 #### Activate virtual environment
 ```bash

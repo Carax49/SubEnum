@@ -1,4 +1,5 @@
 from utils.utils import get_with_retry
+from utils.utils import source_color
 
 def get_subdomains(domain, retries, timeout, verbose=False):
     url = "https://web.archive.org/cdx/search/cdx"
@@ -8,7 +9,9 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         "fl": "original",
         "collapse": "urlkey"
     }
-    header_value = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"}
+    header_value = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+    }
 
     response = get_with_retry(url, params=parameters, headers=header_value, retries=retries, 
                               timeout=timeout, verbose=verbose, source_name="waybackmachine")
@@ -23,7 +26,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
 
     except ValueError:
         if verbose:
-            print(f"[-] [waybackmachine]: Invalid JSON format, skipping\n")
+            print(f"[-] [{source_color('waybackmachine')}]: Invalid JSON format, skipping...\n")
 
         return None
 
