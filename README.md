@@ -1,6 +1,6 @@
 # **SubEnum**
 
-*A tiny passive subdomain enumeration.*
+*A tiny passive subdomain enumeration tool.*
 
 ## Status
 *In development ...*
@@ -9,11 +9,11 @@
 
 ```bash
 SubEnum
-│
+│ 
 ├── config
 │   ├── __init__.py
-│   ├── api_key.example.py
-│   └── api_key.py
+│   └── api_key.yaml
+├── requirements.txt
 ├── sources
 │   ├── __init__.py
 │   ├── alienvaultotx.py
@@ -70,3 +70,19 @@ options:
   --list-sources        List all supported sources and exit
   --silent              No banner
 ```
+
+## Example
+```bash
+# Basic scan with all sources
+python3 subenum.py -d example.com
+
+# Choose sources, save output, use 20 threads
+python3 subenum.py -d example.com -s crtsh,virustotal -o subs.txt -t 20
+
+# List supported sources
+python3 subenum.py --list-sources
+```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
