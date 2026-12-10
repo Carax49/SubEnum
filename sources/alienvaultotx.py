@@ -1,7 +1,7 @@
-# sources/alienvault.py
 from utils.utils import get_with_retry
 from utils.utils import load_api_key
 from utils.utils import source_color
+from utils.utils import normalize_host, is_valid_subdomain
 
 def get_subdomains(domain, retries, timeout, verbose=False):
     url = f"https://otx.alienvault.com/api/v1/indicators/domain/{domain}/passive_dns"
@@ -26,10 +26,10 @@ def get_subdomains(domain, retries, timeout, verbose=False):
     try:
         data = response.json()
 
-        for record in data.get("passive_dns", []):
-            hostname = record.get("hostname")
-            if hostname and hostname.endswith(domain):
-                subdomains.add(hostname)
+        for record in data.get("passive_dns") or []:
+            host = normalize_host(record.get("hostname"))
+            if is_valid_subdomain(host, domain):
+                subdomains.add(host)
                 
     except ValueError:
         if verbose:

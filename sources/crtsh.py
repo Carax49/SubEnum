@@ -1,5 +1,6 @@
 from utils.utils import get_with_retry
 from utils.utils import source_color
+from utils.utils import normalize_host, is_valid_subdomain
 
 def get_subdomains(domain, retries, timeout, verbose=False):
     if timeout < 60:
@@ -22,12 +23,10 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         return None
 
     for cert in data:
-        for name in cert["name_value"].split("\n"):
-            name = name.strip()
+        for name in (cert.get("name_value") or "").split("\n"):
+            host = normalize_host(name)
 
-            if name.startswith("*."):
-                name = name[2:]
-                
-            subdomains.add(name)
+            if is_valid_subdomain(host, domain):
+                subdomains.add(host)
 
     return subdomains

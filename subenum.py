@@ -11,6 +11,16 @@ from sources import virustotal
 from sources import waybackmachine
 from sources import alienvaultotx
 from sources import dnsdumpster
+from sources import hackertarget
+from sources import scanmalware
+from sources import certspotter
+from sources import anubisdb
+from sources import urlscan
+from sources import rapiddns
+from sources import thc
+from sources import myssl
+from sources import sitedossier
+from sources import dnsrepo
 
 from utils.utils import list_sources
 from utils.utils import save_to_file
@@ -23,10 +33,21 @@ SOURCE_FUNCTION = {
     'virustotal': virustotal.get_subdomains,
     'waybackmachine': waybackmachine.get_subdomains,
     'alienvaultotx': alienvaultotx.get_subdomains,
-    'dnsdumpster': dnsdumpster.get_subdomains
+    'dnsdumpster': dnsdumpster.get_subdomains,
+    'hackertarget': hackertarget.get_subdomains,
+    'scanmalware': scanmalware.get_subdomains,
+    'certspotter': certspotter.get_subdomains,
+    'anubisdb': anubisdb.get_subdomains,
+    'urlscan': urlscan.get_subdomains,
+    'rapiddns': rapiddns.get_subdomains,
+    'thc': thc.get_subdomains,
+    'myssl': myssl.get_subdomains,
+    'sitedossier': sitedossier.get_subdomains,
+    'dnsrepo': dnsrepo.get_subdomains
 }
 
 ALL_SOURCES = list(SOURCE_FUNCTION.keys())
+API_KEY_SOURCES = {'virustotal', 'alienvaultotx', 'dnsdumpster'}
 
 def get_arguments():
     parser = argparse.ArgumentParser()
@@ -63,7 +84,7 @@ def get_arguments():
                         default=','.join(ALL_SOURCES), 
                         help="Sources used (Default: All supported sources)")
 
-    parser.add_argument("--list-sources", dest="list_sources",
+    parser.add_argument("-ls", "--list-sources", dest="list_sources",
                         action="store_true", 
                         help="List all supported sources and exit")
 
@@ -73,7 +94,7 @@ def get_arguments():
     args = parser.parse_args()
 
     if args.list_sources:
-        list_sources(ALL_SOURCES)
+        list_sources(ALL_SOURCES, API_KEY_SOURCES)
         sys.exit(0)
 
     if args.domain is None:
@@ -110,12 +131,16 @@ def run_sources(domain, sources, retries, timeout, verbose, thread):
         try:
             for f in as_completed(futures):
                 source = futures[f]
-                subs = f.result()
+                try:
+                    subs = f.result()
+                except Exception as e:
+                    print(f"[!] [{source_color(source)}] Unexpected error: {e}, skipping...\n")
+                    continue
 
-                if subs != None:
+                if subs is not None:
 
                     if (verbose):
-                        print(f"[+] [{source_color(source)}] Found {len(subs)} subdomain(s)\n")
+                        print(f"[*] [{source_color(source)}] Found {len(subs)} subdomain(s)\n")
 
                     result |= subs
         except KeyboardInterrupt:
@@ -146,7 +171,8 @@ def starting(silent, domain, sources, thread, retries, timeout):
     print(f"[+] Tip: Add your API keys to config/api_key.yaml for better results.")
     print(("─" * 40).center(64))
     print()
-    
+    time.sleep(0.5)
+    print(f"[*] Starting enumeration for {domain}...\n")
     time.sleep(1)
     return
 
@@ -157,7 +183,13 @@ def main():
 
     starting(args.silent, args.domain, len(sources), args.thread, args.retries, args.timeout)
 
+    if not sources:
+        print("[!] No valid source selected. Use --list-sources to see supported sources.")
+        sys.exit(1)
+
     all_subdomains = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose, args.thread)
+
+    all_subdomains = sorted(all_subdomains)
 
     if (args.output_file):
         save_to_file(all_subdomains, args.output_file)
@@ -166,7 +198,7 @@ def main():
         print(sub)
 
     if len(all_subdomains):
-        print(f"\n[+] Found {len(all_subdomains)} subdomain(s)")
+        print(f"\n[*] Found {len(all_subdomains)} subdomain(s)")
     else:
         print(f"\n[!] Found {len(all_subdomains)} subdomain(s)")
 

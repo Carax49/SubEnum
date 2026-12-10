@@ -1,7 +1,8 @@
 from utils.utils import get_with_retry
 from utils.utils import load_api_key
 from utils.utils import source_color
-    
+from utils.utils import normalize_host, is_valid_subdomain
+
 def get_subdomains(domain, retries, timeout, verbose=False):
     VIRUSTOTAL_KEY = load_api_key("VIRUSTOTAL")
     if not VIRUSTOTAL_KEY:
@@ -29,14 +30,12 @@ def get_subdomains(domain, retries, timeout, verbose=False):
                 print(f"[-] [{source_color('virustotal')}]: Invalid JSON format, skipping...\n")
             return None
 
-        for item in data.get("data"):
-            name = item.get("id")
+        for item in data.get("data") or []:
+            host = normalize_host(item.get("id"))
 
-            if name.startswith("*."):
-                name = name[2:]
-            
-            subdomains.add(name)
-        
-        url = data.get("links").get("next")
+            if is_valid_subdomain(host, domain):
+                subdomains.add(host)
+
+        url = (data.get("links") or {}).get("next")
 
     return subdomains

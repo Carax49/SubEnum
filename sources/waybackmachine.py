@@ -1,5 +1,6 @@
 from utils.utils import get_with_retry
 from utils.utils import source_color
+from utils.utils import normalize_host, is_valid_subdomain
 
 def get_subdomains(domain, retries, timeout, verbose=False):
     url = "https://web.archive.org/cdx/search/cdx"
@@ -10,7 +11,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         "collapse": "urlkey"
     }
     header_value = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+        "User-Agent": "SubEnum/1.0"
     }
 
     response = get_with_retry(url, params=parameters, headers=header_value, retries=retries, 
@@ -30,16 +31,14 @@ def get_subdomains(domain, retries, timeout, verbose=False):
 
         return None
 
-    
     for row in data[1:]:
+        if not row:
+            continue
+
         url_found = row[0]
-        
-        host = url_found.split("//")[-1].split("/")[0].split(":")[0].lower()
+        host = normalize_host(url_found.split("//")[-1].split("/")[0].split(":")[0])
 
-        if host.startswith("*."):
-            host = host[2:]
-
-        if host.endswith(domain):
+        if is_valid_subdomain(host, domain):
             subdomains.add(host)
 
     return subdomains

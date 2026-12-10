@@ -9,18 +9,28 @@
 
 ```bash
 SubEnum
-│ 
+│
 ├── config
-│   ├── __init__.py
-│   └── api_key.yaml
+│   ├── __init__.py
+│   └── api_key.yaml
 ├── requirements.txt
 ├── sources
-│   ├── __init__.py
-│   ├── alienvaultotx.py
-│   ├── crtsh.py
-│   ├── dnsdumpster.py
-│   ├── virustotal.py
-│   └── waybackmachine.py
+│   ├── __init__.py
+│   ├── alienvaultotx.py
+│   ├── anubisdb.py
+│   ├── certspotter.py
+│   ├── crtsh.py
+│   ├── dnsdumpster.py
+│   ├── dnsrepo.py
+│   ├── hackertarget.py
+│   ├── myssl.py
+│   ├── rapiddns.py
+│   ├── scanmalware.py
+│   ├── sitedossier.py
+│   ├── thc.py
+│   ├── urlscan.py
+│   ├── virustotal.py
+│   └── waybackmachine.py
 ├── subenum.py
 └── utils
     ├── banner.py
@@ -55,7 +65,7 @@ This command will open help menu
 
 ```text
 usage: subenum.py [-h] [-d <domain>] [-o <output file>] [-v] [-t <threads>] [-rt <retries>] [--timeout <timeout>]
-                  [-s <sources>] [--list-sources] [--silent]
+                  [-s <sources>] [-ls] [--silent]
 
 options:
   -h, --help            show this help message and exit
@@ -66,8 +76,8 @@ options:
   -rt <retries>         Number of retries (Default: 5 times)
   --timeout <timeout>   Set timeout (Default: 30 seconds)
   -s, --source <sources>
-                        Sources used
-  --list-sources        List all supported sources and exit
+                        Sources used (Default: All supported sources)
+  -ls, --list-sources   List all supported sources and exit
   --silent              No banner
 ```
 
