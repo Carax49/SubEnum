@@ -21,6 +21,8 @@ from . import thc
 from . import myssl
 from . import sitedossier
 from . import dnsrepo
+from . import shodan
+from . import censys
 
 ALL = [
     crtsh,
@@ -38,6 +40,8 @@ ALL = [
     myssl,
     sitedossier,
     dnsrepo,
+    shodan,
+    censys,
 ]
 
 # name -> module

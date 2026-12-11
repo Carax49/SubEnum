@@ -10,8 +10,10 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def load_api_key(source):
-    key_name = source.upper() + "_KEY"
+    return load_config_value(source.upper() + "_KEY")
 
+def load_config_value(key_name):
+    """Read a value from environment/.env first, then config/api_key.yaml."""
     value = os.environ.get(key_name)
     if value:
         return value

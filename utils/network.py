@@ -11,6 +11,18 @@ USER_AGENT = "SubTracer/1.0"
 RETRYABLE_STATUS = [408, 425, 429, 500, 502, 503, 504]
 MAX_RETRY_AFTER = 120
 
+# Query parameters whose values must never be printed (API keys in the URL)
+SENSITIVE_PARAMS = {"key", "apikey", "api_key", "token"}
+
+
+def redact(message, params):
+    """Hide API key values (passed in params) from error messages."""
+    message = str(message)
+    for name, value in (params or {}).items():
+        if name.lower() in SENSITIVE_PARAMS and value:
+            message = message.replace(str(value), "***")
+    return message
+
 
 def parse_retry_after(response):
     value = response.headers.get("Retry-After") if response is not None else None
@@ -28,10 +40,14 @@ def parse_retry_after(response):
         except (TypeError, ValueError):
             return None
 
-def get_with_retry(url, params=None, headers=None, retries=5, timeout=30, verbose=False, source_name="source"):
+def get_with_retry(url, **kwargs):
+    return request_with_retry(url, method="GET", **kwargs)
+
+def request_with_retry(url, method="GET", params=None, headers=None, json=None,
+                       retries=5, timeout=30, verbose=False, source_name="source"):
     for attempt in range(1, retries + 1):
         try:
-            response = requests.get(url, params=params, headers=headers, timeout=timeout)
+            response = requests.request(method, url, params=params, headers=headers, json=json, timeout=timeout)
             response.raise_for_status()
             return response
 
@@ -39,7 +55,7 @@ def get_with_retry(url, params=None, headers=None, retries=5, timeout=30, verbos
             status_code = e.response.status_code if e.response is not None else None
 
             if verbose:
-                print(f"[{attempt}/{retries}] [{source_color(source_name)}] HTTPError: {e}\n")
+                print(f"[{attempt}/{retries}] [{source_color(source_name)}] HTTPError: {redact(e, params)}\n")
 
             if status_code == 429:
                 wait_429 = parse_retry_after(e.response)
@@ -71,11 +87,11 @@ def get_with_retry(url, params=None, headers=None, retries=5, timeout=30, verbos
 
         except requests.exceptions.Timeout as e:
             if verbose:
-                print(f"[{attempt}/{retries}] [{source_color(source_name)}] TimeoutError: {e}\n")
+                print(f"[{attempt}/{retries}] [{source_color(source_name)}] TimeoutError: {redact(e, params)}\n")
 
         except Exception as e:
             if verbose:
-                print(f"[{attempt}/{retries}] [{source_color(source_name)}] Error: {e}\n")
+                print(f"[{attempt}/{retries}] [{source_color(source_name)}] Error: {redact(e, params)}\n")
 
         if attempt < retries:
             wait = 2 ** attempt

@@ -2,3 +2,6 @@ VIRUSTOTAL_KEY: ""
 ALIENVAULTOTX_KEY: ""
 DNSDUMPSTER_KEY: ""
 HACKERTARGET_KEY: ""
+SHODAN_KEY: ""
+CENSYS_KEY: ""      # Censys Platform Personal Access Token
+CENSYS_ORG_ID: ""   # optional
