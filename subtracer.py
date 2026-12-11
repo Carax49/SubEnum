@@ -6,51 +6,22 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from sources import crtsh
-from sources import virustotal
-from sources import waybackmachine
-from sources import alienvaultotx
-from sources import dnsdumpster
-from sources import hackertarget
-from sources import scanmalware
-from sources import certspotter
-from sources import anubisdb
-from sources import urlscan
-from sources import rapiddns
-from sources import thc
-from sources import myssl
-from sources import sitedossier
-from sources import dnsrepo
+from sources import SOURCES
 
-from utils.utils import list_sources
-from utils.utils import save_to_file
-from utils.utils import RESET_COLOR, rgb_ansi, source_color
+from utils.output import list_sources, save_to_file
+from utils.output import RESET_COLOR, rgb_ansi, source_color
 from utils.banner import BANNER
 
 
-SOURCE_FUNCTION = {
-    'crtsh': crtsh.get_subdomains,
-    'virustotal': virustotal.get_subdomains,
-    'waybackmachine': waybackmachine.get_subdomains,
-    'alienvaultotx': alienvaultotx.get_subdomains,
-    'dnsdumpster': dnsdumpster.get_subdomains,
-    'hackertarget': hackertarget.get_subdomains,
-    'scanmalware': scanmalware.get_subdomains,
-    'certspotter': certspotter.get_subdomains,
-    'anubisdb': anubisdb.get_subdomains,
-    'urlscan': urlscan.get_subdomains,
-    'rapiddns': rapiddns.get_subdomains,
-    'thc': thc.get_subdomains,
-    'myssl': myssl.get_subdomains,
-    'sitedossier': sitedossier.get_subdomains,
-    'dnsrepo': dnsrepo.get_subdomains
-}
-
-ALL_SOURCES = list(SOURCE_FUNCTION.keys())
-API_KEY_SOURCES = {'virustotal', 'alienvaultotx', 'dnsdumpster'}
+SOURCE_FUNCTION = {name: module.get_subdomains for name, module in SOURCES.items()}
+ALL_SOURCES = list(SOURCES)
+API_KEY_SOURCES = {name for name, module in SOURCES.items() if module.NEEDS_KEY}
 
 def get_arguments():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        usage="%(prog)s -d <domain> [options]",
+        formatter_class=lambda prog: argparse.HelpFormatter(prog, max_help_position=50)
+    )
 
     parser.add_argument("-d", dest="domain", 
                         metavar="<domain>", 

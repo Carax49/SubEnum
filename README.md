@@ -1,4 +1,4 @@
-# **SubEnum**
+# SubTracer
 
 *A tiny passive subdomain enumeration tool.*
 
@@ -8,7 +8,7 @@
 ## Directory Layout
 
 ```bash
-SubEnum
+SubTracer
 │
 ├── config
 │   ├── __init__.py
@@ -31,18 +31,22 @@ SubEnum
 │   ├── urlscan.py
 │   ├── virustotal.py
 │   └── waybackmachine.py
-├── subenum.py
+├── subtracer.py
 └── utils
+    ├── __init__.py
     ├── banner.py
-    └── utils.py
+    ├── config.py
+    ├── domain.py
+    ├── network.py
+    └── output.py
 ```
 
 ## Setup
 
 #### Clone repo
 ```bash
-git clone https://github.com/Carax49/SubEnum.git
-cd SubEnum
+git clone https://github.com/Carax49/SubTracer.git
+cd SubTracer
 ```
 
 #### Activate virtual environment
@@ -58,39 +62,37 @@ pip install -r requirements.txt
 
 ## Usage
 ```bash
-python3 subenum.py -h
+python3 subtracer.py -h
 ```
 
 This command will open help menu
 
 ```text
-usage: subenum.py [-h] [-d <domain>] [-o <output file>] [-v] [-t <threads>] [-rt <retries>] [--timeout <timeout>]
-                  [-s <sources>] [-ls] [--silent]
+usage: subtracer.py -d <domain> [options]
 
 options:
-  -h, --help            show this help message and exit
-  -d <domain>           Target domain
-  -o <output file>      Output file
-  -v                    Show verbose output
-  -t <threads>          Number of threads (Default: 10 threads)
-  -rt <retries>         Number of retries (Default: 5 times)
-  --timeout <timeout>   Set timeout (Default: 30 seconds)
-  -s, --source <sources>
-                        Sources used (Default: All supported sources)
-  -ls, --list-sources   List all supported sources and exit
-  --silent              No banner
+  -h, --help              show this help message and exit
+  -d <domain>             Target domain
+  -o <output file>        Output file
+  -v                      Show verbose output
+  -t <threads>            Number of threads (Default: 10 threads)
+  -rt <retries>           Number of retries (Default: 5 times)
+  --timeout <timeout>     Set timeout (Default: 30 seconds)
+  -s, --source <sources>  Sources used (Default: All supported sources)
+  -ls, --list-sources     List all supported sources and exit
+  --silent                No banner
 ```
 
 ## Example
 ```bash
 # Basic scan with all sources
-python3 subenum.py -d example.com
+python3 subtracer.py -d example.com
 
 # Choose sources, save output, use 20 threads
-python3 subenum.py -d example.com -s crtsh,virustotal -o subs.txt -t 20
+python3 subtracer.py -d example.com -s crtsh,virustotal -o subs.txt -t 20
 
 # List supported sources
-python3 subenum.py --list-sources
+python3 subtracer.py --list-sources
 ```
 
 ## License

@@ -1,13 +1,16 @@
 import re
 
-from utils.utils import get_with_retry
-from utils.utils import source_color
-from utils.utils import normalize_host, is_valid_subdomain
+from utils.network import get_with_retry, USER_AGENT
+from utils.output import source_color
+from utils.domain import normalize_host, is_valid_subdomain
+
+NAME = "sitedossier"
+NEEDS_KEY = False
 
 SITE_PATTERN = re.compile(r'<a href="/site/([^"]+)">')
 
 def get_subdomains(domain, retries, timeout, verbose=False):
-    header_value = {"User-Agent": "SubEnum/1.0"}
+    header_value = {"User-Agent": USER_AGENT}
     subdomains = set()
     start = 1
 
@@ -18,7 +21,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
             url += f"/{start}"
 
         response = get_with_retry(url, headers=header_value, retries=retries, timeout=timeout,
-                                  verbose=verbose, source_name="sitedossier")
+                                  verbose=verbose, source_name=NAME)
 
         if response is None:
             break
@@ -28,7 +31,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         # After a few requests the site redirects to a captcha page (/audit/), stop and keep what we have
         if "/audit/" in response.url or "captcha" in html.lower():
             if verbose:
-                print(f"[-] [{source_color('sitedossier')}]: Blocked by captcha, stopping...\n")
+                print(f"[-] [{source_color(NAME)}]: Blocked by captcha, stopping...\n")
 
             break
 

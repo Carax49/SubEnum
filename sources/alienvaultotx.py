@@ -1,7 +1,10 @@
-from utils.utils import get_with_retry
-from utils.utils import load_api_key
-from utils.utils import source_color
-from utils.utils import normalize_host, is_valid_subdomain
+from utils.network import get_with_retry
+from utils.config import load_api_key
+from utils.output import source_color
+from utils.domain import normalize_host, is_valid_subdomain
+
+NAME = "alienvaultotx"
+NEEDS_KEY = True
 
 def get_subdomains(domain, retries, timeout, verbose=False):
     url = f"https://otx.alienvault.com/api/v1/indicators/domain/{domain}/passive_dns"
@@ -10,14 +13,14 @@ def get_subdomains(domain, retries, timeout, verbose=False):
 
     if not ALIENVAULTOTX_KEY:
         if verbose:
-            print(f"[-] [{source_color('alienvaultotx')}]: Missing API key, skipping...\n")
+            print(f"[-] [{source_color(NAME)}]: Missing API key, skipping...\n")
 
         return None
     
     header = {"X-OTX-API-KEY": ALIENVAULTOTX_KEY}
 
     response = get_with_retry(url, headers=header, retries=retries, timeout=timeout, 
-                              verbose=verbose, source_name="alienvaultotx")
+                              verbose=verbose, source_name=NAME)
 
     if response is None:
         return set()
@@ -33,7 +36,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
                 
     except ValueError:
         if verbose:
-            print(f"[-] [{source_color('alienvaultotx')}]: Invalid JSON format, skipping...\n")
+            print(f"[-] [{source_color(NAME)}]: Invalid JSON format, skipping...\n")
 
         return None
 

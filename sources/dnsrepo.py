@@ -1,7 +1,10 @@
 import re
 
-from utils.utils import get_with_retry
-from utils.utils import normalize_host, is_valid_subdomain
+from utils.network import get_with_retry, USER_AGENT
+from utils.domain import normalize_host, is_valid_subdomain
+
+NAME = "dnsrepo"
+NEEDS_KEY = False
 
 def get_subdomains(domain, retries, timeout, verbose=False):
     # Server is slow (often 20-40s per request)
@@ -11,10 +14,10 @@ def get_subdomains(domain, retries, timeout, verbose=False):
     # Without an account only the first 150 records are shown
     url = "https://dnsrepo.noc.org/"
     parameters = {"domain": domain}
-    header_value = {"User-Agent": "SubEnum/1.0"}
+    header_value = {"User-Agent": USER_AGENT}
 
     response = get_with_retry(url, params=parameters, headers=header_value, retries=retries,
-                              timeout=timeout, verbose=verbose, source_name="dnsrepo")
+                              timeout=timeout, verbose=verbose, source_name=NAME)
 
     if response is None:
         return set()

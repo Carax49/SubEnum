@@ -1,8 +1,11 @@
 import csv
 
-from utils.utils import get_with_retry
-from utils.utils import source_color
-from utils.utils import normalize_host, is_valid_subdomain
+from utils.network import get_with_retry, USER_AGENT
+from utils.output import source_color
+from utils.domain import normalize_host, is_valid_subdomain
+
+NAME = "thc"
+NEEDS_KEY = False
 
 def get_subdomains(domain, retries, timeout, verbose=False):
     url = "https://ip.thc.org/api/v1/subdomains/download"
@@ -10,10 +13,10 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         "domain": domain,
         "limit": 100000
     }
-    header_value = {"User-Agent": "SubEnum/1.0"}
+    header_value = {"User-Agent": USER_AGENT}
 
     response = get_with_retry(url, params=parameters, headers=header_value, retries=retries,
-                              timeout=timeout, verbose=verbose, source_name="thc")
+                              timeout=timeout, verbose=verbose, source_name=NAME)
 
     if response is None:
         return set()
@@ -22,7 +25,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
 
     if "subdomain" not in (reader.fieldnames or []):
         if verbose:
-            print(f"[-] [{source_color('thc')}]: Unexpected response format, skipping...\n")
+            print(f"[-] [{source_color(NAME)}]: Unexpected response format, skipping...\n")
 
         return None
 
