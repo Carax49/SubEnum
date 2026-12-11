@@ -84,7 +84,7 @@ options:
   -s, --source <sources>  Sources used (Default: All supported sources)
   -dr, --dns_resolver     Only keep subdomains that resolve (DNS lookup)
   -ls, --list-sources     List all supported sources and exit
-  --silent                No banner
+  --silent                Only show the start message and the found subdomains
 ```
 
 ## Example

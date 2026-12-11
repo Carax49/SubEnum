@@ -26,7 +26,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Invalid JSON format, skipping...\n")
 
-        return None
+        return set()
 
     subdomains = set()
 

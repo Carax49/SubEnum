@@ -15,7 +15,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Missing API key, skipping...\n")
 
-        return None
+        return set()
     
     header = {"X-OTX-API-KEY": ALIENVAULTOTX_KEY}
 
@@ -38,6 +38,6 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Invalid JSON format, skipping...\n")
 
-        return None
+        return set()
 
     return subdomains

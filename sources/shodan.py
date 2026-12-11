@@ -12,7 +12,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Missing API key, skipping...\n")
 
-        return None
+        return set()
 
     url = f"https://api.shodan.io/dns/domain/{domain}"
     header_value = {"User-Agent": USER_AGENT}

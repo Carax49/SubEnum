@@ -1,3 +1,5 @@
+from .config import TOOL_NAME
+
 RESET_COLOR = "\033[0m"
 
 
@@ -16,17 +18,21 @@ def save_to_file(subdomains, filepath):
             for sub in subdomains:
                 out_file.write(sub + '\n')
 
+        return True
+
     except FileNotFoundError:
-        print(f"[!] Can not write output to {filepath}. Check your path again!")
+        print(f"[!] [{tool_name_color(TOOL_NAME)}] Can not write output to {filepath}. Check your path again!")
 
     except PermissionError:
-        print(f"[!] Can not write output to {filepath}. Permission Denied!")
+        print(f"[!] [{tool_name_color(TOOL_NAME)}] Can not write output to {filepath}. Permission Denied!")
 
     except IsADirectoryError:
-        print(f"[!] Can not write output to {filepath}. It is a directory!")
+        print(f"[!] [{tool_name_color(TOOL_NAME)}] Can not write output to {filepath}. It is a directory!")
 
     except OSError as e:
-        print(f"[!] Can not write output to {filepath}. {e}")
+        print(f"[!] [{tool_name_color(TOOL_NAME)}] Can not write output to {filepath}. {e}")
+
+    return False
 
 def list_sources(all_sources, api_key_sources=()):
     line = f"{'─'*7} Supported Sources {'─'*7}\n"

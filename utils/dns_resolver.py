@@ -52,12 +52,12 @@ def resolve_host(host):
 
     return set()
 
-def resolve_subdomains(subdomains, threads=DNS_THREADS, verbose=False):
+def resolve_subdomains(subdomains, threads=DNS_THREADS, verbose=False, silent=False):
 
     subdomains = list(subdomains)
     resolved = {}
 
-    if verbose:
+    if not silent:
         print(f"[*] [{tool_name_color(TOOL_NAME)}] Resolving {len(subdomains)} subdomain(s) with {threads} threads "
               f"via {', '.join(DNS_SERVERS)}...\n")
 
@@ -77,7 +77,7 @@ def resolve_subdomains(subdomains, threads=DNS_THREADS, verbose=False):
 
     executor.shutdown()
 
-    if verbose:
+    if not silent:
         print(f"[*] [{tool_name_color(TOOL_NAME)}] {len(resolved)} resolved, {len(subdomains) - len(resolved)} dropped\n")
 
     return resolved

@@ -12,7 +12,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Missing API key, skipping...\n")
 
-        return None
+        return set()
     
     url = f"https://www.virustotal.com/api/v3/domains/{domain}/subdomains"
     header_value = {"x-apikey": VIRUSTOTAL_KEY}
@@ -31,7 +31,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         except ValueError:
             if verbose:
                 print(f"[-] [{source_color(NAME)}]: Invalid JSON format, skipping...\n")
-            return None
+            return set()
 
         for item in data.get("data") or []:
             host = normalize_host(item.get("id"))

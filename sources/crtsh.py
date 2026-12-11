@@ -23,7 +23,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
     except ValueError:
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Invalid JSON format, skipping\n")
-        return None
+        return set()
 
     for cert in data:
         for name in (cert.get("name_value") or "").split("\n"):

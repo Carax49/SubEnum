@@ -13,7 +13,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Missing API key, skipping...\n")
 
-        return None
+        return set()
 
     subdomains = set()
         
@@ -32,7 +32,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
     except ValueError:
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Invalid JSON format, skipping...\n")
-        return None
+        return set()
 
     for record_type in ("a", "cname", "ns"):
         for record in data.get(record_type) or []:

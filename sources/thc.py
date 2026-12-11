@@ -27,7 +27,7 @@ def get_subdomains(domain, retries, timeout, verbose=False):
         if verbose:
             print(f"[-] [{source_color(NAME)}]: Unexpected response format, skipping...\n")
 
-        return None
+        return set()
 
     subdomains = set()
 

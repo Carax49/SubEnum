@@ -66,7 +66,7 @@ def get_arguments():
                         help="List all supported sources and exit")
 
     parser.add_argument("--silent", dest="silent", default=None,
-                        action="store_true", help="No banner")
+                        action="store_true", help="Only show the start message and the found subdomains")
 
     args = parser.parse_args()
 
@@ -92,7 +92,7 @@ def parse_source(sources_str):
 
     return sources
 
-def run_sources(domain, sources, retries, timeout, verbose, thread):
+def run_sources(domain, sources, retries, timeout, verbose, thread, silent=False):
     result = set()
     valid = []
     for s in sources:
@@ -109,27 +109,25 @@ def run_sources(domain, sources, retries, timeout, verbose, thread):
             for f in as_completed(futures):
                 source = futures[f]
                 try:
-                    subs = f.result()
+                    subs = f.result() or set()
                 except Exception as e:
-                    print(f"[!] [{source_color(source)}] Unexpected error: {e}, skipping...\n")
-                    continue
+                    if verbose:
+                        print(f"[!] [{source_color(source)}] Unexpected error: {e}, skipping...\n")
+                    subs = set()
 
-                if subs is not None:
+                if not silent:
+                    print(f"[*] [{source_color(source)}] Found {len(subs)} subdomain(s)\n")
+                result |= subs
 
-                    if (verbose):
-                        print(f"[*] [{source_color(source)}] Found {len(subs)} subdomain(s)\n")
-
-                    result |= subs
         except KeyboardInterrupt:
             print(f"[!] [{tool_name_color(TOOL_NAME)}] Exit by user.")
             os._exit(130)
 
     return result
 
-def starting(silent, domain, sources, thread, retries, timeout):
+def starting(domain, sources, thread, retries, timeout):
     print()
-    if not silent:
-        print(rgb_ansi(102, 255, 255) + BANNER + RESET_COLOR)
+    print(rgb_ansi(102, 255, 255) + BANNER + RESET_COLOR)
 
     config_info = (f"│ {rgb_ansi(102, 255, 255)}Target:{rgb_ansi(255, 255, 255)} {domain} " 
                    f"│ {rgb_ansi(102, 255, 255)}Sources:{rgb_ansi(255, 255, 255)} {sources} " 
@@ -157,27 +155,30 @@ def main():
     args = get_arguments()
     sources = parse_source(args.source)
 
-    starting(args.silent, args.domain, len(sources), args.thread, args.retries, args.timeout)
+    if args.silent:
+        args.verbose = False
+
+    starting(args.domain, len(sources), args.thread, args.retries, args.timeout)
 
     if not sources:
         print(f"[!] [{tool_name_color(TOOL_NAME)}] No valid source selected. Use --list-sources to see supported sources.")
         sys.exit(1)
 
-    all_subdomains = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose, args.thread)
+    all_subdomains = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose, args.thread, args.silent)
 
     if args.dns_resolver and all_subdomains:
-        resolved = resolve_subdomains(all_subdomains, max(args.thread, DNS_THREADS), args.verbose)
+        resolved = resolve_subdomains(all_subdomains, max(args.thread, DNS_THREADS), args.verbose, args.silent)
         all_subdomains = resolved.keys()
 
     all_subdomains = sorted(all_subdomains)
-
-    if (args.output_file):
-        save_to_file(all_subdomains, args.output_file)
 
     for sub in all_subdomains:
         print(sub)
 
     print(f"\n[*] [{tool_name_color(TOOL_NAME)}] Found {len(all_subdomains)} subdomain(s)")
+
+    if args.output_file and save_to_file(all_subdomains, args.output_file):
+        print(f"[*] [{tool_name_color(TOOL_NAME)}] Saved results to {os.path.abspath(args.output_file)}")
 
 if __name__ == "__main__":
     try:
