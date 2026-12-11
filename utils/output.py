@@ -4,6 +4,9 @@ RESET_COLOR = "\033[0m"
 def rgb_ansi(r, g, b):
     return f"\033[38;2;{r};{g};{b}m"
 
+def tool_name_color(tool_name):
+    return f"{rgb_ansi(229, 203, 18)}{tool_name}{rgb_ansi(255, 255, 255)}"
+
 def source_color(source):
     return f"{rgb_ansi(0, 191, 255)}{source}{rgb_ansi(255, 255, 255)}"
 
@@ -28,15 +31,15 @@ def save_to_file(subdomains, filepath):
 def list_sources(all_sources, api_key_sources=()):
     line = f"{'─'*7} Supported Sources {'─'*7}\n"
     print(line)
-
+    print("[*] = API key required\n")
     width = len(line) - 4
 
-    for s in all_sources:
+    for s in sorted(all_sources):
         mark = "[*]" if s in api_key_sources else "[ ]"
         print(f"{s.ljust(width)}{mark}")
 
     print()
-    print(f"Total: {len(all_sources)} source\n")
-    print("[*] = API key required\n")
+    print(f"Total: {len(all_sources)} sources\n")
+    
     print('─'*len(line))
     print()

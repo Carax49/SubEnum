@@ -9,8 +9,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from sources import SOURCES
 
 from utils.output import list_sources, save_to_file
-from utils.output import RESET_COLOR, rgb_ansi, source_color
+from utils.output import RESET_COLOR, rgb_ansi, source_color, tool_name_color
+from utils.dns_resolver import resolve_subdomains, DNS_THREADS
 from utils.banner import BANNER
+from utils.config import TOOL_NAME
 
 
 SOURCE_FUNCTION = {name: module.get_subdomains for name, module in SOURCES.items()}
@@ -54,6 +56,10 @@ def get_arguments():
                         metavar="<sources>",
                         default=','.join(ALL_SOURCES), 
                         help="Sources used (Default: All supported sources)")
+
+    parser.add_argument("-dr", "--dns_resolver", dest="dns_resolver",
+                        action="store_true",
+                        help="Only keep subdomains that resolve (DNS lookup)")
 
     parser.add_argument("-ls", "--list-sources", dest="list_sources",
                         action="store_true", 
@@ -115,7 +121,7 @@ def run_sources(domain, sources, retries, timeout, verbose, thread):
 
                     result |= subs
         except KeyboardInterrupt:
-            print("[!] Exit by user.")
+            print(f"[!] [{tool_name_color(TOOL_NAME)}] Exit by user.")
             os._exit(130)
 
     return result
@@ -139,11 +145,10 @@ def starting(silent, domain, sources, thread, retries, timeout):
     print(rgb_ansi(255, 255, 255) + f"{line_1}\n{config_info}\n{line_2}")
     print()
 
-    print(f"[+] Tip: Add your API keys to config/api_key.yaml for better results.")
-    print(("─" * 40).center(64))
+    print(f"[*] [{tool_name_color(TOOL_NAME)}] Tip: Add your API keys to config/api_key.yaml for better results.")
     print()
     time.sleep(0.5)
-    print(f"[*] Starting enumeration for {domain}...\n")
+    print(f"[*] [{tool_name_color(TOOL_NAME)}] Starting enumeration for {domain}...\n")
     time.sleep(1)
     return
 
@@ -155,10 +160,14 @@ def main():
     starting(args.silent, args.domain, len(sources), args.thread, args.retries, args.timeout)
 
     if not sources:
-        print("[!] No valid source selected. Use --list-sources to see supported sources.")
+        print(f"[!] [{tool_name_color(TOOL_NAME)}] No valid source selected. Use --list-sources to see supported sources.")
         sys.exit(1)
 
     all_subdomains = run_sources(args.domain, sources, args.retries, args.timeout, args.verbose, args.thread)
+
+    if args.dns_resolver and all_subdomains:
+        resolved = resolve_subdomains(all_subdomains, max(args.thread, DNS_THREADS), args.verbose)
+        all_subdomains = resolved.keys()
 
     all_subdomains = sorted(all_subdomains)
 
@@ -168,10 +177,7 @@ def main():
     for sub in all_subdomains:
         print(sub)
 
-    if len(all_subdomains):
-        print(f"\n[*] Found {len(all_subdomains)} subdomain(s)")
-    else:
-        print(f"\n[!] Found {len(all_subdomains)} subdomain(s)")
+    print(f"\n[*] [{tool_name_color(TOOL_NAME)}] Found {len(all_subdomains)} subdomain(s)")
 
 if __name__ == "__main__":
     try:

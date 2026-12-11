@@ -6,7 +6,6 @@ from utils.domain import normalize_host, is_valid_subdomain
 NAME = "censys"
 NEEDS_KEY = True
 
-# Censys Platform API (the old search.censys.io v2 API has been retired)
 URL = "https://api.platform.censys.io/v3/global/search/query"
 PAGE_SIZE = 100
 

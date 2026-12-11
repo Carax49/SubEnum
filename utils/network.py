@@ -54,9 +54,6 @@ def request_with_retry(url, method="GET", params=None, headers=None, json=None,
         except requests.exceptions.HTTPError as e:
             status_code = e.response.status_code if e.response is not None else None
 
-            if verbose:
-                print(f"[{attempt}/{retries}] [{source_color(source_name)}] HTTPError: {redact(e, params)}\n")
-
             if status_code == 429:
                 wait_429 = parse_retry_after(e.response)
 
@@ -75,15 +72,24 @@ def request_with_retry(url, method="GET", params=None, headers=None, json=None,
                         time.sleep(wait_429)
                     continue
 
-            if status_code not in RETRYABLE_STATUS:
+                else:
+                    if verbose:
+                        print(f"[{attempt}/{retries}] [{source_color(source_name)}] HTTP 429 (no Retry-After), backing off...\n")
+
+            elif status_code not in RETRYABLE_STATUS:
                 if verbose:
                     if status_code in (401, 403):
+                        print(f"[!] [{source_color(source_name)}] HTTP {status_code}: {e.response.text}\n")
                         print(f"[!] [{source_color(source_name)}] HTTP {status_code}: Access denied. Check your API key, skipping...\n")
 
                     else:
                         print(f"[!] [{source_color(source_name)}] Something went wrong, skipping...\n")
 
                 return None
+
+            else:
+                if verbose:
+                    print(f"[{attempt}/{retries}] [{source_color(source_name)}] HTTPError: {redact(e, params)}\n")
 
         except requests.exceptions.Timeout as e:
             if verbose:

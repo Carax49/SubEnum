@@ -38,6 +38,7 @@ SubTracer
     ├── __init__.py
     ├── banner.py
     ├── config.py
+    ├── dns_resolver.py
     ├── domain.py
     ├── network.py
     └── output.py
@@ -81,6 +82,7 @@ options:
   -rt <retries>           Number of retries (Default: 5 times)
   --timeout <timeout>     Set timeout (Default: 30 seconds)
   -s, --source <sources>  Sources used (Default: All supported sources)
+  -dr, --dns_resolver     Only keep subdomains that resolve (DNS lookup)
   -ls, --list-sources     List all supported sources and exit
   --silent                No banner
 ```
