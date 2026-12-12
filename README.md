@@ -1,9 +1,9 @@
 # SubTracer
 
-*A tiny passive subdomain enumeration tool.*
+*Passive subdomain enumeration from multiple public data sources, written in Python.*
 
 ## Status
-*In development ...*
+*Under active development*
 
 ## Directory Layout
 
@@ -70,7 +70,7 @@ python3 subtracer.py -h
 
 This command will open help menu
 
-```text
+```yaml
 usage: subtracer.py -d <domain> [options]
 
 options:
@@ -78,10 +78,10 @@ options:
   -d <domain>             Target domain
   -o <output file>        Output file
   -v                      Show verbose output
-  -t <threads>            Number of threads (Default: 10 threads)
-  -rt <retries>           Number of retries (Default: 5 times)
-  --timeout <timeout>     Set timeout (Default: 30 seconds)
-  -s, --source <sources>  Sources used (Default: All supported sources)
+  -t <threads>            Number of threads (Default = 10 threads)
+  -rt <retries>           Number of retries (Default = 5 times)
+  --timeout <timeout>     Set timeout (Default = 30 seconds)
+  -s, --source <sources>  Sources used (Default = All supported sources)
   -dr, --dns_resolver     Only keep subdomains that resolve (DNS lookup)
   -ls, --list-sources     List all supported sources and exit
   --silent                Only show the start message and the found subdomains
